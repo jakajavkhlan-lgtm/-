@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Үнэ Тооцоолуур</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Unbounded:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0a0a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', 'Courier New', monospace;
+      padding: 24px;
+    }
+    .card {
+      background: #13131a;
+      border: 1px solid #2a2a3a;
+      border-radius: 20px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 480px;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e1e2e 0%, #16162a 100%);
+      padding: 32px 28px 24px;
+      border-bottom: 1px solid #2a2a3a;
+    }
+    .title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      color: #c084fc;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .subtitle { font-size: 11px; color: #555570; letter-spacing: 1px; }
+    .discount-badge-row {
+      display: flex;
+      justify-content: center;
+      padding: 0;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .db {
+      font-size: 10px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      font-family: 'DM Mono', monospace;
+    }
+    .db-inactive { border-color: #2a2a3a; color: #333350; background: transparent; }
+    .db-active { border-color: #c084fc; color: #c084fc; background: #1a0a2a; }
+    .product-row {
+      display: flex;
+      align-items: center;
+      padding: 18px 28px;
+      border-bottom: 1px solid #1e1e2a;
+      transition: background 0.15s;
+    }
+    .product-row:hover { background: #16161f; }
+    .product-row.active { background: #1a1a2a; }
+    .emoji { font-size: 22px; width: 36px; flex-shrink: 0; }
+    .product-info { flex: 1; margin: 0 12px; }
+    .product-name { font-size: 13px; color: #e0e0f0; font-weight: 500; margin-bottom: 3px; }
+    .product-price { font-size: 11px; color: #6060a0; }
+    .badge {
+      display: inline-block;
+      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      margin-left: 8px;
+      letter-spacing: 1px;
+      font-weight: 500;
+    }
+    .badge-disc { background: #1a2a1a; color: #4ade80; border: 1px solid #2a4a2a; }
+    .badge-full { background: #2a1a1a; color: #f87171; border: 1px solid #4a2a2a; }
+    .qty-control { display: flex; align-items: center; gap: 10px; }
+    .qty-btn {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      border: 1px solid #3a3a5a;
+      background: #1e1e30;
+      color: #c084fc;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      font-family: monospace;
+      line-height: 1;
+    }
+    .qty-btn:hover { background: #2a2a45; border-color: #c084fc; }
+    .qty-num { font-size: 15px; color: #e0e0f0; width: 20px; text-align: center; font-weight: 500; }
+    .summary { padding: 24px 28px; background: #0f0f18; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .summary-label { color: #555570; }
+    .summary-val { color: #a0a0c0; }
+    .discount-row {
+      background: #0d1f0d;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #1a3a1a;
+    }
+    .discount-label { font-size: 11px; color: #4ade80; display: flex; align-items: center; gap: 6px; }
+    .discount-val { font-size: 13px; color: #4ade80; font-weight: 500; }
+    .total-row {
+      border-top: 1px solid #2a2a3a;
+      padding-top: 16px;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-label {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 10px;
+      color: #6060a0;
+      letter-spacing: 2px;
+    }
+    .total-val {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 22px;
+      color: #c084fc;
+      font-weight: 900;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 16px 0 4px;
+      font-size: 11px;
+      color: #333350;
+      letter-spacing: 1px;
+    }
+    .hint { padding: 14px 28px; background: #0d0d16; border-top: 1px solid #1e1e2a; }
+    .hint-text { font-size: 10px; color: #3a3a5a; line-height: 1.7; letter-spacing: 0.5px; }
+    .hint-green { color: #2a5a2a; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="title">Үнэ тооцоолуур</div>
+      <div class="subtitle">Бүтээгдэхүүн сонгоход автоматаар бодно</div>
+      <div class="discount-badge-row">
+        <span class="db db-inactive" id="badge5">2ш → 5% хямдрал</span>
+        <span class="db db-inactive" id="badge10">3ш+ → 10% хямдрал</span>
+      </div>
+    </div>
+
+```
+<div id="products"></div>
+
+<div class="summary" id="summary">
+  <div class="empty-state">↑ Бүтээгдэхүүн сонгоно уу</div>
+</div>
+
+<div class="hint">
+  <div class="hint-text">
+    <span class="hint-green">✦</span> Зүрхний бэлдмэл, Кальци, Картилаас нийт 2ш авбал 5% · 3ш+ авбал 10% хямдарна<br />
+    <span class="hint-green">✦</span> Тос хямдралд орохгүй — үндсэн үнээр нэмэгдэнэ
+  </div>
+</div>
+```
+
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Зүрхний бэлдмэл", price: 98500, discountable: true, emoji: "🫀" },
+      { id: 2, name: "Кальци",           price: 75000, discountable: true, emoji: "🦴" },
+      { id: 3, name: "Картил",           price: 78000, discountable: true, emoji: "💊" },
+      { id: 4, name: "Тос",              price: 13500, discountable: false, emoji: "🫙" },
+    ];
+
+    const quantities = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+    const fmt = (n) => n.toLocaleString("mn-MN") + "₮";
+
+    function renderProducts() {
+      const container = document.getElementById("products");
+      container.innerHTML = products.map(p => `
+        <div class="product-row ${quantities[p.id] > 0 ? 'active' : ''}" id="row-${p.id}">
+          <span class="emoji">${p.emoji}</span>
+          <div class="product-info">
+            <div class="product-name">
+              ${p.name}
+              <span class="badge ${p.discountable ? 'badge-disc' : 'badge-full'}">
+                ${p.discountable ? 'ХЯМДАРНА' : 'ҮНДСЭН ҮНЭ'}
+              </span>
+            </div>
+            <div class="product-price">${fmt(p.price)} / ширхэг</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="change(${p.id}, -1)">−</button>
+            <span class="qty-num" id="qty-${p.id}">${quantities[p.id]}</span>
+            <button class="qty-btn" onclick="change(${p.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateSummary() {
+      const discountable = products.filter(p => p.discountable);
+      const discountableCount = discountable.reduce((s, p) => s + quantities[p.id], 0);
+
+      let rate = 0;
+      if (discountableCount >= 3) rate = 0.10;
+      else if (discountableCount >= 2) rate = 0.05;
+
+      const discSub = discountable.reduce((s, p) => s + p.price * quantities[p.id], 0);
+      const tosSub = products[3].price * quantities[4];
+      const discAmt = Math.round(discSub * rate);
+      const total = discSub - discAmt + tosSub;
+      const hasItems = Object.values(quantities).some(q => q > 0);
+
+      // badges
+      document.getElementById("badge5").className  = "db " + (discountableCount >= 2 ? "db-active" : "db-inactive");
+      document.getElementById("badge10").className = "db " + (discountableCount >= 3 ? "db-active" : "db-inactive");
+
+      const summary = document.getElementById("summary");
+      if (!hasItems) {
+        summary.innerHTML = `<div class="empty-state">↑ Бүтээгдэхүүн сонгоно уу</div>`;
+        return;
+      }
+
+      let html = "";
+      products.forEach(p => {
+        if (quantities[p.id] > 0) {
+          html += `<div class="summary-row">
+            <span class="summary-label">${p.name} × ${quantities[p.id]}</span>
+            <span class="summary-val">${fmt(p.price * quantities[p.id])}</span>
+          </div>`;
+        }
+      });
+
+      if (rate > 0) {
+        html += `<div class="discount-row">
+          <span class="discount-label">✦ ${discountableCount}ш → ${rate * 100}% хямдрал</span>
+          <span class="discount-val">−${fmt(discAmt)}</span>
+        </div>`;
+      }
+
+      html += `<div class="total-row">
+        <span class="total-label">НИЙТ</span>
+        <span class="total-val">${fmt(total)}</span>
+      </div>`;
+
+      summary.innerHTML = html;
+    }
+
+    function change(id, delta) {
+      quantities[id] = Math.max(0, quantities[id] + delta);
+      document.getElementById(`qty-${id}`).textContent = quantities[id];
+      document.getElementById(`row-${id}`).className = "product-row " + (quantities[id] > 0 ? "active" : "");
+      updateSummary();
+    }
+
+    renderProducts();
+    updateSummary();
+  </script>
+
+</body>
+</html>
